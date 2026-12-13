@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Matt’s Workout Week</title>
+<meta name="claude:search" content="A personal weekly home workout planner. Shows each day’s morning and evening steps in order with tick-boxes and links to follow-along videos for kettlebell strength, run/walk, skipping, hip hinge practice, mobility and yoga. Also known as a fitness checklist or training schedule app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ec;--card:#fff;--ink:#16201d;--mute:#5c6b66;--line:#d5dbd6;--acc:#1f6f5c;--accink:#fff;--done:#9aa8a2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131816;--card:#1d2522;--ink:#e8eeea;--mute:#9aaaa3;--line:#2e3a36;--acc:#4fb89d;--accink:#0b1511;--done:#667570;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131816;--card:#1d2522;--ink:#e8eeea;--mute:#9aaaa3;--line:#2e3a36;--acc:#4fb89d;--accink:#0b1511;--done:#667570;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font:700 34px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tab{flex:1 0 auto;min-width:48px;padding:9px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px inherit;font-family:inherit;text-align:center}
+.tab[aria-selected="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.tab small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.bar{height:8px;background:var(--line);border-radius:6px;margin:14px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.cnt{font-size:14px;color:var(--mute);margin:0 0 6px}
+h2{font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:22px 0 8px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.step label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.step input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.t{font-weight:600}
+.step.on .t{color:var(--done);text-decoration:line-through}
+.step ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
+.step p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.go{display:inline-block;margin:10px 0 0 36px;padding:9px 14px;border-radius:9px;background:var(--acc);color:var(--accink);font-weight:600;text-decoration:none;font-size:15px}
+.go.alt{background:transparent;color:var(--acc);border:1px solid var(--acc);margin-left:8px}
+.foot{margin-top:26px;font-size:14px;color:var(--mute)}
+.foot button{font:inherit;color:var(--acc);background:none;border:0;padding:6px 0;text-decoration:underline}
+.rest{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Workout week</h1>
+<p class="sub" id="sub"></p>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="bar"><i id="fill"></i></div>
+<p class="cnt" id="cnt"></p>
+<div id="day"></div>
+<div class="foot">Ticks are saved on this device and reset each Monday.<br><button id="reset">Clear this day’s ticks</button></div>
+</main>
+<script>
+var LK={
+hinge:["https://kettlebellsworkouts.com/?p=11633","Hinge tutorial"],
+hinge2:["https://bodybuilding.com/fun/how-to-hip-hinge-for-ultimate-performance.html","Hinge drills (backup)"],
+mob:["https://www.t3.com/active/workouts/forget-tight-hamstrings-yoga-teacher-recommends-a-10-minute-mobility-routine-for-better-posture","Morning mobility flow"],
+yoga:["https://www.tomsguide.com/wellness/fitness/this-simple-12-minute-yoga-routine-relieves-hip-pain-and-boosts-lower-body-flexibility","Hip yoga, 12 min"],
+ham:["https://www.t3.com/active/workouts/i-guarantee-you-it-will-help-with-those-hamstrings-and-hips-physical-therapist-recommends-a-10-minute-hamstring-stretch-routine","Hamstring stretch, 10 min"],
+long:["https://tomsguide.com/wellness/fitness/you-just-need-20-minutes-and-this-mobility-routine-to-build-full-body-flexibility-and-strength","Full-body mobility, 20 min"]};
+var MOB={t:"Morning mobility flow, 10 min",d:"Press play and follow along. Mild pull only, never force it.",l:"mob"};
+var PM=function(v){return[{t:v==="yoga"?"Yoga: hip routine, 12 min":"Hamstring stretch, 10 min",l:v},{t:"Shakti mat"},{t:"Reading"}]};
+var HINGE={t:"Hinge drills, about 10 min",d:["Watch the tutorial once in week 1, then just do the drills","2 x 8 broomstick hinges","2 x 8 good mornings, hands behind head","2 x 5 light kettlebell deadlifts (10kg, then 20kg when easy)"],l:"hinge",l2:"hinge2"};
+var CIRC={t:"Kettlebell circuit, about 30 min",d:["4 to 5 rounds, rest 60 to 90 seconds between rounds","10 thrusters (10kg, or 8kg if shoulders tire)","10 rows, 5 each side (20kg, hand on a chair)","10 push-ups (incline on the stairs if needed)","10 swings (20kg). Do 10 deadlifts instead until your hinge is solid"]};
+var STR={n:"Strength",am:[HINGE,CIRC,MOB],pm:PM("yoga")};
+var DAYS=[
+{s:"Mon",n:"Monday",f:STR},
+{s:"Tue",n:"Tuesday",f:{n:"Cardio",am:[{t:"Run/walk, 25 min",d:"Alternate 1 minute jog and 2 minutes brisk walk."},MOB],pm:PM("ham")}},
+{s:"Wed",n:"Wednesday",f:STR},
+{s:"Thu",n:"Thursday",f:{n:"Cardio",am:[{t:"Skipping, about 15 min",d:"10 rounds of 30 seconds on, 60 seconds off. Use a forgiving surface."},MOB],pm:PM("ham")}},
+{s:"Fri",n:"Friday",f:STR},
+{s:"Sat",n:"Saturday",f:{n:"Long easy session",am:[{t:"Long walk or run/walk, 40+ min",d:"Keep it easy. Lengthen the jog intervals every week or two."},MOB],pm:PM("ham")}},
+{s:"Sun",n:"Sunday",f:{n:"Rest day",am:[{t:"Rest",d:"The morning mobility flow is optional if you feel stiff.",l:"mob",opt:1}],pm:[{t:"Yoga: hip routine, 12 min",l:"yoga",l2:"long"},{t:"Shakti mat"},{t:"Reading"}]}}];
+function st(){try{return JSON.parse(localStorage.getItem("wk")||"{}")}catch(e){return{}}}
+function sv(o){try{localStorage.setItem("wk",JSON.stringify(o))}catch(e){}}
+var now=new Date(),today=(now.getDay()+6)%7,sel=today;
+var mon=new Date(now);mon.setDate(now.getDate()-today);
+var wk=mon.getFullYear()+"-"+(mon.getMonth()+1)+"-"+mon.getDate();
+var data=st();if(data.w!==wk){data={w:wk};sv(data)}
+function key(d,p,i){return d+p+i}
+function btn(k,alt){var x=LK[k];return'<a class="go'+(alt?" alt":"")+'" href="'+x[0]+'" target="_blank" rel="noopener">'+(alt?"Alternative: ":"Open video: ")+x[1]+'</a>'}
+function sec(title,arr,p){var h='<h2>'+title+'</h2>';arr.forEach(function(s,i){var k=key(sel,p,i),on=data[k];
+h+='<div class="step'+(on?" on":"")+'"><label><input type="checkbox" data-k="'+k+'"'+(on?" checked":"")+'><span><span class="t">'+s.t+'</span>';
+if(s.d){h+=Array.isArray(s.d)?'<p>'+s.d[0]+'</p><ul>'+s.d.slice(1).map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul>':'<p>'+s.d+'</p>'}
+h+='</span></label>'+(s.l?btn(s.l):"")+(s.l2?btn(s.l2,1):"")+'</div>'});return h}
+function draw(){var D=DAYS[sel],f=D.f;
+document.getElementById("sub").textContent=D.n+": "+f.n+(sel===today?" (today)":"");
+document.getElementById("tabs").innerHTML=DAYS.map(function(d,i){return'<button class="tab" role="tab" aria-selected="'+(i===sel)+'" data-d="'+i+'">'+d.s+'<small>'+(i===today?"today":"&nbsp;")+'</small></button>'}).join("");
+document.getElementById("day").innerHTML=sec("Morning",f.am,"a")+sec("Evening",f.pm,"p");
+prog()}
+function prog(){var b=document.querySelectorAll("#day input"),n=0;b.forEach(function(x){if(x.checked)n++});
+document.getElementById("fill").style.width=(b.length?n/b.length*100:0)+"%";
+document.getElementById("cnt").textContent=n+" of "+b.length+" done"}
+document.addEventListener("click",function(e){var t=e.target.closest(".tab");if(t){sel=+t.dataset.d;draw()}});
+document.addEventListener("change",function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+if(e.target.checked)data[k]=1;else delete data[k];sv(data);e.target.closest(".step").classList.toggle("on",e.target.checked);prog()});
+document.getElementById("reset").onclick=function(){Object.keys(data).forEach(function(k){if(k!=="w"&&k.charAt(0)==String(sel))delete data[k]});sv(data);draw()};
+draw();
+</script>
+</body>
+</html>
